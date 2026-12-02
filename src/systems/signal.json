@@ -1,11 +1,30 @@
 {
-  "name": "Signal", "kind": "워크스페이스", "fit": "목록을 훑고 여러 기록을 비교하는 업무 도구",
-  "description": "어두운 바탕과 라임색 동작 버튼, 촘촘한 행으로 목록을 빠르게 훑습니다.",
-  "tradeoff": "제목이 길어지면 좁은 행에서 줄바꿈이 잦아집니다.",
+  "name": "Signal",
+  "kind": "운영용 인덱스",
+  "fit": "여러 기록의 제목과 분류를 대조하는 도구",
+  "description": "차콜색 작업면에서 번호·제목·분류를 세 열로 정렬하고 민트색으로 선택 상태를 표시합니다.",
+  "tradeoff": "좁은 화면에서 긴 제목은 여러 줄을 차지합니다.",
   "tokens": {
-    "canvas": "#171c1b", "surface": "#212826", "ink": "#eef5ed", "muted": "#b2c0b8", "line": "#48534d", "control-line": "#819389",
-    "accent": "#c1f770", "on-accent": "#182414", "hover": "#a7dc57", "focus": "#91dfff", "error": "#ffae9d",
-    "type-heading": "'IBM Plex Mono', ui-monospace, monospace", "type-body": "'Inter', 'Apple SD Gothic Neo', system-ui, sans-serif",
-    "heading-size": "2.25rem", "space-unit": "0.375rem", "row-space": "0.625rem", "radius": "4px", "control-height": "2.5rem"
+    "canvas": "#10191c",
+    "surface": "#172427",
+    "ink": "#eef8f6",
+    "muted": "#afc4c3",
+    "line": "#34484c",
+    "control-line": "#799391",
+    "accent": "#77e5cd",
+    "on-accent": "#102a25",
+    "hover": "#9df1dc",
+    "focus": "#b2e9ff",
+    "error": "#ffada6",
+    "tint": "#263f3b",
+    "tint-ink": "#aaf3de",
+    "type-heading": "\"Pretendard\", \"Apple SD Gothic Neo\", system-ui, sans-serif",
+    "type-body": "\"Pretendard\", \"Apple SD Gothic Neo\", system-ui, sans-serif",
+    "heading-size": "2.125rem",
+    "space-unit": ".5rem",
+    "row-space": ".65rem",
+    "radius": ".5rem",
+    "field-radius": ".375rem",
+    "control-height": "2.5rem"
   }
 }

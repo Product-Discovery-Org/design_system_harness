@@ -1,6 +1,7 @@
+@font-face { font-family: Pretendard; src: url("assets/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-:root { --paper: #faf9f5; --ink: #20231e; --line: #cbcfc2; --quiet: #535b50; --sans: "DM Sans", "Apple SD Gothic Neo", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; }
+:root { --paper: #fafbfc; --ink: #202731; --line: #d6dde5; --quiet: #526173; --sans: Pretendard, system-ui, sans-serif; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid #174e9b; outline-offset: 4px; }
@@ -16,22 +17,16 @@ nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 .intro { padding: clamp(2rem,5vw,4.25rem) 0 2rem; }
 h1,h2,h3,p,dl,dd { margin: 0; }
-h1 { font: normal clamp(3rem,7vw,6.6rem)/1 var(--serif); letter-spacing: -.075em; }
-h1 em { font-weight: 400; color: #526149; }
+h1 { font: 760 clamp(2rem,5vw,4rem)/1.1 var(--sans); letter-spacing: -.06em; }
 .intro p { color: var(--quiet); margin-top: 1.15rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: clamp(.9rem,2vw,1.7rem); }
-.card { display: block; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
-.art { position: relative; display: grid; place-items: center; aspect-ratio: 1.65; overflow: hidden; isolation: isolate; }
-.art i { position: absolute; display: block; }
-.folio { background: #edcba0; }
-.folio i { width: 34%; height: 60%; background: #823c26; border: 1px solid #f1cb9a; transform-origin: 11% 91%; transform: translate(2%,-3%) rotate(calc((var(--i) - 6) * 6deg)); }
-.signal { background-color: #202923; background-image: linear-gradient(#374237 1px,transparent 1px),linear-gradient(90deg,#374237 1px,transparent 1px); background-size: 1.55rem 1.55rem; }
-.signal i { width: 6.25%; height: 41%; background: #c1f770; transform: translate(calc((var(--i) - 4) * 122%),calc((4 - var(--i)) * 9%)) skewY(-26deg); }
-.pebble { background: #d7c8ed; }
-.pebble i { width: 29%; aspect-ratio: 1.5; border-radius: 100%; background: #684d88; transform: rotate(calc(var(--i) * 45deg)) translateX(35%); }
-.pebble::after { content: ""; width: 13%; aspect-ratio: 1; background: #d7c8ed; border-radius: 50%; z-index: 1; }
+.card-shell { position: relative; min-width: 0; }
+.card { display: block; text-decoration: none; padding-bottom: .8rem; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; }
+.art { overflow: hidden; position: relative; aspect-ratio: 1.3; border-radius: 1rem; border: 1px solid var(--line); }
+.art iframe { position: absolute; inset: 0; width: 142.86%; height: 142.86%; transform: scale(.7); transform-origin: top left; border: 0; pointer-events: none; }
 .card-head { display: flex; justify-content: space-between; align-items: center; margin-top: .85rem; }
-.card h3 { font: 500 clamp(1.65rem,3vw,2.7rem)/1.2 var(--serif); letter-spacing: -.055em; }
+.card h3 { font: 730 clamp(1.55rem,3vw,2.15rem)/1.2 var(--sans); letter-spacing: -.055em; }
 .card-head b { font-size: 1.25rem; font-weight: 400; }
 .card:hover .card-head b { transform: translate(.15rem,-.15rem); }
 .card p { margin-top: .3rem; color: var(--quiet); font-size: .95rem; }
@@ -40,7 +35,7 @@ h1 em { font-weight: 400; color: #526149; }
 h2 { font-size: clamp(1.35rem,2.2vw,1.85rem); letter-spacing: -.05em; }
 select { border: 1px solid #8c9286; padding: .45rem .8rem; color: inherit; background: transparent; font: inherit; border-radius: .3rem; }
 .detail-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0,2.2fr); gap: 2rem; padding-top: 1.4rem; }
-.notes h3 { font: 500 2rem var(--serif); margin-bottom: .4rem; }
+.notes h3 { font: 730 2rem var(--sans); margin-bottom: .4rem; }
 dl { margin-top: 1.2rem; }
 dt { font-size: .85rem; font-weight: 700; margin-top: .8rem; }
 dd, .notes p { color: var(--quiet); font-size: .95rem; }
@@ -56,7 +51,7 @@ footer { margin: 4rem 0 1.5rem; color: var(--quiet); }
 @media(max-width: 52rem) { .detail-panel { grid-template-columns: 1fr; } }
 @media(max-width: 38rem) {
   .cards { grid-template-columns: 1fr; }
-  .art { aspect-ratio: 2.1; }
+  .art { aspect-ratio: 1.35; }
   .research-row { grid-template-columns: 1fr; gap: .35rem; }
   .intro p br { display: none; }
   iframe { height: 40rem; }

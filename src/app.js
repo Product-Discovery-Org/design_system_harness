@@ -3,11 +3,28 @@ const items = byId("items");
 const search = byId("search");
 const title = byId("title");
 
+const editor = byId("editor");
+const filters = Array.from(document.querySelectorAll(".filter"));
+let activeCategory = null;
+
+function selectFilter(button) {
+  activeCategory = button.dataset.category ?? null;
+  for (const filter of filters) filter.setAttribute("aria-pressed", String(button === filter));
+  filterItems();
+}
+for (const filter of filters) filter.addEventListener("click", () => selectFilter(filter));
+byId("open-form").addEventListener("click", () => {
+  setInvalid(false);
+  editor.showModal();
+});
+editor.querySelector(".close").addEventListener("click", () => editor.close());
+
 function filterItems() {
   const query = search.value.trim().toLocaleLowerCase();
   let count = 0;
   for (const item of items.children) {
-    item.hidden = !item.textContent.toLocaleLowerCase().includes(query);
+    const matchesCategory = activeCategory === null || item.querySelector(".category").textContent === activeCategory;
+    item.hidden = !(matchesCategory && item.textContent.toLocaleLowerCase().includes(query));
     if (!item.hidden) count++;
   }
   byId("count").textContent = count + "건";
@@ -48,8 +65,9 @@ byId("add").addEventListener("submit", (event) => {
   items.prepend(item);
   event.currentTarget.reset();
   search.value = "";
-  filterItems();
+  selectFilter(filters[0]);
+  byId("total").textContent = items.children.length;
+  editor.close();
   byId("status").textContent = "‘" + name + "’ 자료를 추가했습니다.";
-  title.focus();
 });
 filterItems();

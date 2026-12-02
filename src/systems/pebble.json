@@ -1,11 +1,30 @@
 {
-  "name": "Pebble", "kind": "카드 컬렉션", "fit": "개별 항목을 탐색하고 담아 두는 소비자 서비스",
-  "description": "연보라색 바탕 위에 둥근 카드를 나눠 놓고 각 항목에 독립적인 공간을 줍니다.",
-  "tradeoff": "카드의 너비가 달라져 여러 항목의 세부 정보를 줄 단위로 대조하기 어렵습니다.",
+  "name": "Pebble",
+  "kind": "주제별 카드",
+  "fit": "분류를 좁혀 콘텐츠를 탐색하는 서비스",
+  "description": "라벤더색 표지 아래 주제 칩과 카드를 배치합니다. 카드의 분류를 먼저 읽고 제목으로 내려갑니다.",
+  "tradeoff": "카드 줄바꿈 때문에 여러 항목의 제목 길이나 속성을 일렬로 대조하기 어렵습니다.",
   "tokens": {
-    "canvas": "#f1eef9", "surface": "#fffdff", "ink": "#322743", "muted": "#675a78", "line": "#c9bfd9", "control-line": "#83738f",
-    "accent": "#62418d", "on-accent": "#ffffff", "hover": "#4c3071", "focus": "#184c90", "error": "#9d293d",
-    "type-heading": "'Bricolage Grotesque', 'Apple SD Gothic Neo', system-ui, sans-serif", "type-body": "'DM Sans', 'Apple SD Gothic Neo', system-ui, sans-serif",
-    "heading-size": "2.625rem", "space-unit": "0.625rem", "row-space": "1rem", "radius": "1.25rem", "control-height": "3rem"
+    "canvas": "#faf8fd",
+    "surface": "#ffffff",
+    "ink": "#30223e",
+    "muted": "#665a72",
+    "line": "#ded6e7",
+    "control-line": "#8b7c95",
+    "accent": "#6540a6",
+    "on-accent": "#ffffff",
+    "hover": "#4e3185",
+    "focus": "#4c459e",
+    "error": "#9c2846",
+    "tint": "#eee3fc",
+    "tint-ink": "#60378b",
+    "type-heading": "\"Pretendard\", \"Apple SD Gothic Neo\", system-ui, sans-serif",
+    "type-body": "\"Pretendard\", \"Apple SD Gothic Neo\", system-ui, sans-serif",
+    "heading-size": "2.5rem",
+    "space-unit": ".5rem",
+    "row-space": "1rem",
+    "radius": "1.125rem",
+    "field-radius": ".85rem",
+    "control-height": "2.75rem"
   }
 }

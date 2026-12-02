@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 esc = html.escape
+
+
 def directions(brief):
     keys = brief["systems"]
     if not isinstance(keys, list) or len(keys) not in (2, 3) or any(
@@ -40,6 +42,10 @@ def starter(system_id, system, brief):
     variables = "".join(f"  --{key}: {value};\n" for key, value in tokens.items())
     items = brief["items"]
     categories = list(dict.fromkeys([item["category"] for item in items] + ["메모"]))
+    filters = '<button type="button" class="filter" aria-pressed="true">전체</button>' + "".join(
+        f'<button type="button" class="filter" data-category="{esc(category)}" aria-pressed="false">{esc(category)}</button>'
+        for category in categories
+    )
     rows = "".join(
         f'<li class="item"><strong>{esc(item["title"])}</strong> '
         f'<span class="category">{esc(item["category"])}</span></li>\n' for item in items
@@ -58,38 +64,45 @@ index.html을 브라우저에서 열면 자료 검색과 등록을 시연할 수
 
 ## 제품에 적용
 
-1. tokens.css와 components.css를 순서대로 불러옵니다. 토큰 원본은 tokens.json입니다. CSS를 배포할 때 두 표현의 값을 함께 관리하세요.
+1. 동봉된 assets 디렉터리에는 Pretendard v1.3.9와 SIL OFL 라이선스가 있습니다. CSS와 같은 위치에 디렉터리를 둡니다. tokens.css와 components.css를 순서대로 불러옵니다. 토큰 원본은 tokens.json입니다. CSS를 배포할 때 두 표현의 값을 함께 관리하세요.
 2. index.html에서 목록, 입력, 선택, 버튼 또는 오류 요약의 마크업을 가져옵니다. 각 입력의 label, 오류 설명의 id 연결과 상태 알림 영역을 유지하세요.
-3. app.js의 검색·폼 핸들러에 실제 데이터 소스를 연결하세요. 등록 성공 뒤 목록과 상태 알림을 갱신합니다.
+3. app.js의 분류·검색·등록 대화상자 핸들러에 실제 데이터 소스를 연결하세요. 등록 성공 뒤 목록과 상태 알림을 갱신합니다.
 4. 모바일에서 긴 제목을 검색하고, 빈 제목 제출 → 오류 링크 → 수정 → 재제출을 키보드로 확인하세요.
 """
-    return {
+    files = {
         "index.html": render("starter.html", NAME=esc(system["name"]), PROJECT=esc(brief["project"]),
-                             ITEMS=rows, OPTIONS=elements("option", categories)),
+                             ITEMS=rows, TOTAL=str(len(items)), FILTERS=filters, OPTIONS=elements("option", categories)),
         "tokens.json": json.dumps(tokens, ensure_ascii=False, indent=2) + "\n",
         "tokens.css": ":root {\n" + variables + "}\n",
         "components.css": (SRC / "components.css").read_text() + (SRC / "systems" / f"{system_id}.css").read_text(),
         "app.js": (SRC / "app.js").read_text(),
         "README.md": guide,
     }
+    return {name: content.encode() for name, content in files.items()} | font_assets()
+
+
+def font_assets():
+    return {f"assets/{name}": (SRC / "fonts" / name).read_bytes()
+            for name in ("PretendardVariable.woff2", "OFL.txt")}
 
 
 def zip_bundle(files):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         for name, content in files.items():
-            archive.writestr(zipfile.ZipInfo(name), content.encode(), compress_type=zipfile.ZIP_DEFLATED)
+            archive.writestr(zipfile.ZipInfo(name), content, compress_type=zipfile.ZIP_DEFLATED)
     return buffer.getvalue()
 
 
-def gallery(systems, research):
+def gallery(systems, research, project):
     cards, details, options = [], [], []
     for key, system in systems.items():
         name, kind, fit, description, tradeoff = (esc(system[field]) for field in
                                                   ("name", "kind", "fit", "description", "tradeoff"))
-        marks = "".join(f'<i style="--i:{i}"></i>' for i in range(8))
-        cards.append(f"""<a class="card" href="#{key}"><div class="art {key}" aria-hidden="true">{marks}</div>
-<div class="card-head"><h3 lang="en">{name}</h3><b aria-hidden="true">↗</b></div><p>{kind} · {fit}</p></a>""")
+        cards.append(f"""<div class="card-shell"><div class="art {key}" inert aria-hidden="true">
+<iframe tabindex="-1" title="{name} 축소 화면" src="preview/{key}/index.html"></iframe></div>
+<a class="card" href="#{key}"><div class="card-head"><h3>{name}</h3><b aria-hidden="true">↗</b></div>
+<p>{kind} · {fit}</p></a></div>""")
         options.append(f'<option value="{key}">{name}</option>')
         colors = "".join(f'<span style="--swatch:{system["tokens"][role]}" title="{role}: {system["tokens"][role]}"></span>'
                          for role in ("canvas", "surface", "ink", "accent", "focus"))
@@ -102,7 +115,7 @@ def gallery(systems, research):
 <iframe loading="lazy" title="{name} 자료함 예시" src="preview/{key}/index.html"></iframe></article>""")
     references = "".join(f'<div class="research-row"><a href="{esc(row["url"])}">{esc(row["name"])} ↗</a>'
                          f'<p>{esc(row["finding"])} {esc(row["use"])}</p></div>' for row in research)
-    return render("gallery.html", CARDS="\n".join(cards), PICKER="".join(options),
+    return render("gallery.html", PROJECT=esc(project), CARDS="\n".join(cards), PICKER="".join(options),
                   DETAILS="\n".join(details), RESEARCH=references, COUNT={2: "두 가지", 3: "세 가지"}[len(systems)])
 
 
@@ -113,13 +126,14 @@ def luminance(color):
 
 
 def validate(system_id, files, tokens):
-    css = files["tokens.css"] + files["components.css"]
+    css = (files["tokens.css"] + files["components.css"]).decode()
     missing = set(re.findall(r"var\(--([\w-]+)\)", css)) - tokens.keys()
     if missing:
         raise ValueError(f"{system_id}: 정의되지 않은 토큰 {sorted(missing)}")
     pairs = [(fg, bg, 4.5) for fg in ("ink", "muted", "error") for bg in ("canvas", "surface")]
     pairs += [("on-accent", bg, 4.5) for bg in ("accent", "hover")]
     pairs += [(fg, bg, 3) for fg in ("focus", "control-line") for bg in ("canvas", "surface")]
+    pairs.append(("tint-ink", "tint", 4.5))
     for fg, bg, minimum in pairs:
         low, high = sorted([luminance(tokens[fg]), luminance(tokens[bg])])
         ratio = (high + .05) / (low + .05)
@@ -130,7 +144,8 @@ def validate(system_id, files, tokens):
 def outputs(brief):
     systems = {key: read_json(SRC / "systems" / f"{key}.json") for key in directions(brief)}
     research = read_json(SRC / "research.json")
-    result = {"index.html": gallery(systems, research).encode(), "gallery.css": (SRC / "gallery.css").read_bytes()}
+    result = {"index.html": gallery(systems, research, brief["project"]).encode(), "gallery.css": (SRC / "gallery.css").read_bytes()}
+    result.update(font_assets())
     notes = ["# 외부 디자인 시스템 조사", "", f"비교 과업 · {brief['task']}", ""]
     for row in research:
         notes.extend([f"## {row['name']}", "", row["finding"], "",
@@ -143,7 +158,7 @@ def outputs(brief):
         files = starter(key, system, brief)
         validate(key, files, system["tokens"])
         for name, content in files.items():
-            result[f"preview/{key}/{name}"] = content.encode()
+            result[f"preview/{key}/{name}"] = content
         result[f"downloads/{key}.zip"] = zip_bundle(files)
     return result
 
@@ -159,13 +174,15 @@ def export(args, brief):
     files = starter(args.system, system, brief)
     validate(args.system, files, system["tokens"])
     decision = {"project": brief["project"], "system": args.system, "reason": args.reason}
-    files["selection.json"] = json.dumps(decision, ensure_ascii=False, indent=2) + "\n"
+    files["selection.json"] = (json.dumps(decision, ensure_ascii=False, indent=2) + "\n").encode()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.out.parent) as tmp:
         staged = Path(tmp) / "starter"
         staged.mkdir()
         for name, content in files.items():
-            (staged / name).write_text(content, encoding="utf-8")
+            target = staged / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
         staged.rename(args.out)
     print(args.out.resolve())
 
