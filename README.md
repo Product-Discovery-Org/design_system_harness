@@ -37,6 +37,8 @@ python3 harness.py check --brief my-brief.json --out ./my-comparison
 python3 harness.py export folio --brief my-brief.json --reason "모바일에서 현황과 다음 행동이 먼저 보여야 한다" --out ./my-folio
 ```
 
+같은 출력 경로에 다시 build하면 브리프에서 제외한 시안의 생성 파일을 정리합니다. 별도로 추가한 메모와 직접 만든 보드 디렉터리는 유지됩니다. 보드의 수량·제목·분류 견본은 현재 브리프의 항목을 따릅니다.
+
 build는 컬렉션과 시안별 디자인 보드를 생성합니다. check는 토큰 참조와 주요 색상 쌍의 대비를 검사하고 생성본이 소스와 일치하는지 확인합니다. export는 새 디렉터리에 선택한 시스템만 내보냅니다. 제품 과업 자체를 바꿀 때 사용할 절차는 [하네스 실행 지침](AGENTS.md)에 있습니다.
 
 ## 설계 근거와 편집 위치

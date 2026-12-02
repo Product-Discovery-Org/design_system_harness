@@ -30,7 +30,7 @@ Foundation과 Component를 나눠 공개하고, 같은 원칙 안에서 개별 �
 
 테마가 바뀌어도 토큰의 역할과 이름을 유지하고 각 역할에 맞는 값을 교체한다.
 
-**제품 적용** · 세 시안이 ink, accent, focus 등 같은 토큰 이름을 쓴다. 개발자는 버튼의 CSS를 유지한 채 토큰 파일을 바꿀 수 있다.
+**제품 적용** · 각 시안이 ink, accent, focus 등 같은 토큰 이름을 쓴다. 개발자는 버튼의 CSS를 유지한 채 토큰 파일을 바꿀 수 있다.
 
 [공식 문서](https://www.carbondesignsystem.com/building-blocks/foundations/themes/overview)
 
@@ -38,7 +38,7 @@ Foundation과 Component를 나눠 공개하고, 같은 원칙 안에서 개별 �
 
 한글 본문에 읽기 쉬운 고딕 계열을 권장하고, 역할별 글자 크기와 상대 단위의 줄 간격을 정의한다.
 
-**제품 적용** · 세 시안의 본문은 Pretendard 1rem과 줄 간격 1.6을 사용한다. 제목과 분류의 위계는 크기와 굵기로 만든다.
+**제품 적용** · 각 시안의 본문은 Pretendard 1rem과 줄 간격 1.6을 사용한다. 제목과 분류의 위계는 크기와 굵기로 만든다.
 
 [공식 문서](https://www.krds.go.kr/html/site/style/style_03.html)
 
