@@ -1,0 +1,7 @@
+html { color-scheme: dark; }
+header { border-left: 4px solid var(--accent); padding: .75rem 1rem; background: var(--surface); }
+.byline, .count, .category { font-family: var(--type-heading); }
+.items { border: 1px solid var(--line); background: var(--surface); }
+.item { padding-inline: .75rem; }
+.item:last-child { border-bottom: 0; }
+.category { color: var(--accent); }

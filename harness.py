@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Build, verify and hand off the HTML design system collection."""
+import argparse
+import html
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+esc = html.escape
+def directions(brief):
+    keys = brief["systems"]
+    if not isinstance(keys, list) or len(keys) not in (2, 3) or any(
+        not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", key) for key in keys
+    ) or len(set(keys)) != len(keys):
+        raise ValueError("brief.systems에 서로 다른 시안 ID를 2~3개 지정하세요.")
+    return keys
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def render(template, **values):
+    source = (SRC / template).read_text(encoding="utf-8")
+    return re.sub(r"@@([A-Z]+)@@", lambda match: values[match[1]], source)
+
+
+def elements(tag, values):
+    return "".join(f"<{tag}>{esc(value)}</{tag}>" for value in values)
+
+
+def starter(system_id, system, brief):
+    tokens = system["tokens"]
+    variables = "".join(f"  --{key}: {value};\n" for key, value in tokens.items())
+    items = brief["items"]
+    categories = list(dict.fromkeys([item["category"] for item in items] + ["메모"]))
+    rows = "".join(
+        f'<li class="item"><strong>{esc(item["title"])}</strong> '
+        f'<span class="category">{esc(item["category"])}</span></li>\n' for item in items
+    )
+    guide = f"""# {system['name']} 개발 스타터
+
+{system['description']}
+
+- 대상 서비스 · {brief['project']}
+- 사용자 · {brief['audience']}
+- 과업 · {brief['task']}
+- 적합한 상황 · {system['fit']}
+- 선택 시 고려할 점 · {system['tradeoff']}
+
+index.html을 브라우저에서 열면 자료 검색과 등록을 시연할 수 있습니다. 등록한 데이터는 현재 페이지를 열어 둔 동안 유지됩니다.
+
+## 제품에 적용
+
+1. tokens.css와 components.css를 순서대로 불러옵니다. 토큰 원본은 tokens.json입니다. CSS를 배포할 때 두 표현의 값을 함께 관리하세요.
+2. index.html에서 목록, 입력, 선택, 버튼 또는 오류 요약의 마크업을 가져옵니다. 각 입력의 label, 오류 설명의 id 연결과 상태 알림 영역을 유지하세요.
+3. app.js의 검색·폼 핸들러에 실제 데이터 소스를 연결하세요. 등록 성공 뒤 목록과 상태 알림을 갱신합니다.
+4. 모바일에서 긴 제목을 검색하고, 빈 제목 제출 → 오류 링크 → 수정 → 재제출을 키보드로 확인하세요.
+"""
+    return {
+        "index.html": render("starter.html", NAME=esc(system["name"]), PROJECT=esc(brief["project"]),
+                             ITEMS=rows, OPTIONS=elements("option", categories)),
+        "tokens.json": json.dumps(tokens, ensure_ascii=False, indent=2) + "\n",
+        "tokens.css": ":root {\n" + variables + "}\n",
+        "components.css": (SRC / "components.css").read_text() + (SRC / "systems" / f"{system_id}.css").read_text(),
+        "app.js": (SRC / "app.js").read_text(),
+        "README.md": guide,
+    }
+
+
+def zip_bundle(files):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, content in files.items():
+            archive.writestr(zipfile.ZipInfo(name), content.encode(), compress_type=zipfile.ZIP_DEFLATED)
+    return buffer.getvalue()
+
+
+def gallery(systems, research):
+    cards, details, options = [], [], []
+    for key, system in systems.items():
+        name, kind, fit, description, tradeoff = (esc(system[field]) for field in
+                                                  ("name", "kind", "fit", "description", "tradeoff"))
+        marks = "".join(f'<i style="--i:{i}"></i>' for i in range(8))
+        cards.append(f"""<a class="card" href="#{key}"><div class="art {key}" aria-hidden="true">{marks}</div>
+<div class="card-head"><h3 lang="en">{name}</h3><b aria-hidden="true">↗</b></div><p>{kind} · {fit}</p></a>""")
+        options.append(f'<option value="{key}">{name}</option>')
+        colors = "".join(f'<span style="--swatch:{system["tokens"][role]}" title="{role}: {system["tokens"][role]}"></span>'
+                         for role in ("canvas", "surface", "ink", "accent", "focus"))
+        details.append(f"""<article class="detail-panel" data-system="{key}" hidden>
+<div class="notes"><h3>{name}</h3><p>{description}</p>
+<dl><dt>어울리는 제품</dt><dd>{fit}</dd><dt>고려할 점</dt><dd>{tradeoff}</dd></dl>
+<div class="swatches" aria-hidden="true">{colors}</div>
+<div class="actions"><a class="download" download href="downloads/{key}.zip">이 시안의 개발 ZIP 받기 ↓</a>
+<a href="preview/{key}/index.html">전체 화면 ↗</a></div></div>
+<iframe loading="lazy" title="{name} 자료함 예시" src="preview/{key}/index.html"></iframe></article>""")
+    references = "".join(f'<div class="research-row"><a href="{esc(row["url"])}">{esc(row["name"])} ↗</a>'
+                         f'<p>{esc(row["finding"])} {esc(row["use"])}</p></div>' for row in research)
+    return render("gallery.html", CARDS="\n".join(cards), PICKER="".join(options),
+                  DETAILS="\n".join(details), RESEARCH=references, COUNT={2: "두 가지", 3: "세 가지"}[len(systems)])
+
+
+def luminance(color):
+    rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + .055) / 1.055) ** 2.4 for v in rgb]
+    return sum(v * weight for v, weight in zip(linear, (.2126, .7152, .0722)))
+
+
+def validate(system_id, files, tokens):
+    css = files["tokens.css"] + files["components.css"]
+    missing = set(re.findall(r"var\(--([\w-]+)\)", css)) - tokens.keys()
+    if missing:
+        raise ValueError(f"{system_id}: 정의되지 않은 토큰 {sorted(missing)}")
+    pairs = [(fg, bg, 4.5) for fg in ("ink", "muted", "error") for bg in ("canvas", "surface")]
+    pairs += [("on-accent", bg, 4.5) for bg in ("accent", "hover")]
+    pairs += [(fg, bg, 3) for fg in ("focus", "control-line") for bg in ("canvas", "surface")]
+    for fg, bg, minimum in pairs:
+        low, high = sorted([luminance(tokens[fg]), luminance(tokens[bg])])
+        ratio = (high + .05) / (low + .05)
+        if ratio < minimum:
+            raise ValueError(f"{system_id}: {fg}/{bg} 대비 {ratio:.2f}, 기준 {minimum}")
+
+
+def outputs(brief):
+    systems = {key: read_json(SRC / "systems" / f"{key}.json") for key in directions(brief)}
+    research = read_json(SRC / "research.json")
+    result = {"index.html": gallery(systems, research).encode(), "gallery.css": (SRC / "gallery.css").read_bytes()}
+    notes = ["# 외부 디자인 시스템 조사", "", f"비교 과업 · {brief['task']}", ""]
+    for row in research:
+        notes.extend([f"## {row['name']}", "", row["finding"], "",
+                      f"**제품 적용** · {row['use']}", "", f"[공식 문서]({row['url']})", ""])
+    notes.extend(["## 시안 비교 기준", "",
+                  "같은 자료 제목을 찾고 새 항목을 등록해 봅니다. 긴 한글 제목을 읽을 때, 목록을 빠르게 훑을 때, 작은 화면에서 한 항목씩 탐색할 때의 차이를 비교합니다.",
+                  "각 방향의 적합성은 설계 가설입니다. 최종 선택에는 실제 제품의 대표 과업을 사용합니다.", ""])
+    result["docs/research.md"] = "\n".join(notes).encode()
+    for key, system in systems.items():
+        files = starter(key, system, brief)
+        validate(key, files, system["tokens"])
+        for name, content in files.items():
+            result[f"preview/{key}/{name}"] = content.encode()
+        result[f"downloads/{key}.zip"] = zip_bundle(files)
+    return result
+
+
+def export(args, brief):
+    if args.system not in directions(brief):
+        raise ValueError("현재 브리프의 시스템 중 하나를 선택하세요.")
+    if args.out.exists():
+        raise ValueError(f"출력 경로가 이미 있습니다: {args.out}")
+    if not args.reason.strip():
+        raise ValueError("선택한 이유를 입력해 주세요.")
+    system = read_json(SRC / "systems" / f"{args.system}.json")
+    files = starter(args.system, system, brief)
+    validate(args.system, files, system["tokens"])
+    decision = {"project": brief["project"], "system": args.system, "reason": args.reason}
+    files["selection.json"] = json.dumps(decision, ensure_ascii=False, indent=2) + "\n"
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.out.parent) as tmp:
+        staged = Path(tmp) / "starter"
+        staged.mkdir()
+        for name, content in files.items():
+            (staged / name).write_text(content, encoding="utf-8")
+        staged.rename(args.out)
+    print(args.out.resolve())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command in ("build", "check", "export"):
+        sub = commands.add_parser(command)
+        sub.add_argument("--brief", type=Path, default=SRC / "brief.json")
+        if command == "export":
+            sub.add_argument("system")
+            sub.add_argument("--reason", required=True)
+            sub.add_argument("--out", type=Path, required=True)
+        else:
+            sub.add_argument("--out", type=Path, default=ROOT)
+    args = parser.parse_args()
+    brief = read_json(args.brief)
+    if args.command == "export":
+        export(args, brief)
+        return
+    for name, content in outputs(brief).items():
+        path = args.out / name
+        if args.command == "check":
+            if not path.is_file() or path.read_bytes() != content:
+                raise ValueError(f"생성본을 갱신하세요: {name}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+    print(f"{args.command} OK · {len(directions(brief))} systems")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, KeyError, ValueError) as error:
+        sys.exit(str(error))

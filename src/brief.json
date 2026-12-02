@@ -1,0 +1,11 @@
+{
+  "systems": ["folio", "signal", "pebble"],
+  "project": "팀 자료함",
+  "audience": "인터뷰와 조사 기록을 함께 읽는 소규모 제품 팀",
+  "task": "읽을 자료를 찾고 새 자료를 등록한다.",
+  "items": [
+    {"title": "첫 인터뷰에서 남긴 질문들", "category": "인터뷰"},
+    {"title": "모바일 가입 흐름 관찰 기록", "category": "리서치"},
+    {"title": "다음 실험을 위한 팀 메모", "category": "메모"}
+  ]
+}

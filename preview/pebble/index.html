@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 자료함 · Pebble</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><p class="byline">Pebble / Library</p><h1>팀 자료함</h1></header>
+  <div class="workspace">
+    <section aria-labelledby="list-title">
+      <div class="section-head"><h2 id="list-title">자료 목록</h2><span id="count" class="count" role="status"></span></div>
+      <label for="search">자료 검색</label>
+      <input class="field" id="search" type="search" placeholder="제목이나 분류로 검색">
+      <ul class="items" id="items"><li class="item"><strong>첫 인터뷰에서 남긴 질문들</strong> <span class="category">인터뷰</span></li>
+<li class="item"><strong>모바일 가입 흐름 관찰 기록</strong> <span class="category">리서치</span></li>
+<li class="item"><strong>다음 실험을 위한 팀 메모</strong> <span class="category">메모</span></li>
+</ul>
+      <p id="empty" class="empty" hidden>표시할 자료가 없습니다.</p>
+    </section>
+    <form id="add" novalidate>
+      <h2>자료 추가</h2>
+      <div id="summary" class="error-summary" tabindex="-1" hidden><strong>입력을 확인해 주세요.</strong><br><a href="#title">자료 제목을 입력해 주세요.</a></div>
+      <div class="group"><label for="title">자료 제목 (필수)</label><input id="title" class="field" required maxlength="100">
+        <p id="error" class="error" hidden>자료 제목을 입력해 주세요.</p></div>
+      <div class="group"><label for="category">분류</label><select id="category" class="field"><option>인터뷰</option><option>리서치</option><option>메모</option></select></div>
+      <button class="button" type="submit">자료 추가</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+</main>
+</body>
+</html>

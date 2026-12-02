@@ -1,0 +1,11 @@
+{
+  "name": "Signal", "kind": "워크스페이스", "fit": "목록을 훑고 여러 기록을 비교하는 업무 도구",
+  "description": "어두운 바탕과 라임색 동작 버튼, 촘촘한 행으로 목록을 빠르게 훑습니다.",
+  "tradeoff": "제목이 길어지면 좁은 행에서 줄바꿈이 잦아집니다.",
+  "tokens": {
+    "canvas": "#171c1b", "surface": "#212826", "ink": "#eef5ed", "muted": "#b2c0b8", "line": "#48534d", "control-line": "#819389",
+    "accent": "#c1f770", "on-accent": "#182414", "hover": "#a7dc57", "focus": "#91dfff", "error": "#ffae9d",
+    "type-heading": "'IBM Plex Mono', ui-monospace, monospace", "type-body": "'Inter', 'Apple SD Gothic Neo', system-ui, sans-serif",
+    "heading-size": "2.25rem", "space-unit": "0.375rem", "row-space": "0.625rem", "radius": "4px", "control-height": "2.5rem"
+  }
+}

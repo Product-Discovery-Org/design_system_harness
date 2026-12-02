@@ -1,0 +1,11 @@
+{
+  "name": "Pebble", "kind": "카드 컬렉션", "fit": "개별 항목을 탐색하고 담아 두는 소비자 서비스",
+  "description": "연보라색 바탕 위에 둥근 카드를 나눠 놓고 각 항목에 독립적인 공간을 줍니다.",
+  "tradeoff": "카드의 너비가 달라져 여러 항목의 세부 정보를 줄 단위로 대조하기 어렵습니다.",
+  "tokens": {
+    "canvas": "#f1eef9", "surface": "#fffdff", "ink": "#322743", "muted": "#675a78", "line": "#c9bfd9", "control-line": "#83738f",
+    "accent": "#62418d", "on-accent": "#ffffff", "hover": "#4c3071", "focus": "#184c90", "error": "#9d293d",
+    "type-heading": "'Bricolage Grotesque', 'Apple SD Gothic Neo', system-ui, sans-serif", "type-body": "'DM Sans', 'Apple SD Gothic Neo', system-ui, sans-serif",
+    "heading-size": "2.625rem", "space-unit": "0.625rem", "row-space": "1rem", "radius": "1.25rem", "control-height": "3rem"
+  }
+}

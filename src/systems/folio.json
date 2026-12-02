@@ -1,0 +1,11 @@
+{
+  "name": "Folio", "kind": "에디토리얼", "fit": "글을 읽고 맥락을 파악하는 서비스",
+  "description": "따뜻한 종이색과 세리프 제목, 가는 구분선으로 읽는 순서를 만듭니다.",
+  "tradeoff": "행마다 여백이 넓어 한 화면에 보이는 항목 수가 적습니다.",
+  "tokens": {
+    "canvas": "#f7f1e5", "surface": "#fffcf5", "ink": "#2e3022", "muted": "#615e50", "line": "#b7ad96", "control-line": "#797263",
+    "accent": "#964123", "on-accent": "#ffffff", "hover": "#733018", "focus": "#174e9b", "error": "#9c2422",
+    "type-heading": "'Hedvig Letters Serif', 'AppleMyungjo', Georgia, serif", "type-body": "'DM Sans', 'Apple SD Gothic Neo', system-ui, sans-serif",
+    "heading-size": "3rem", "space-unit": "0.5rem", "row-space": "1.25rem", "radius": "2px", "control-height": "2.75rem"
+  }
+}

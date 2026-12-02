@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formroom · 디자인 시스템 컬렉션</title><link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<div class="shell">
+<header class="mast"><a class="brand" href="#collection"><i class="brandmark" aria-hidden="true"></i>Formroom</a><nav aria-label="페이지"><a href="#collection">시안 컬렉션</a><a href="#research">리서치</a></nav></header>
+<main>
+<section id="collection">
+<div class="intro"><h1>System <em>collection.</em></h1><p>같은 과업을 @@COUNT@@ 디자인 시스템으로 비교해 보세요.<br>마음에 드는 시안의 HTML과 CSS를 바로 가져갈 수 있습니다.</p></div>
+<div class="cards">@@CARDS@@</div>
+</section>
+<section id="detail" aria-labelledby="detail-title">
+<div class="section-title"><h2 id="detail-title">시안 살펴보기</h2><select id="picker" aria-label="살펴볼 시안">@@PICKER@@</select></div>
+@@DETAILS@@
+</section>
+<section id="research" aria-labelledby="research-title">
+<div class="section-title"><h2 id="research-title">설계에 반영한 리서치</h2></div>
+@@RESEARCH@@
+</section>
+</main>
+<footer><span>Formroom</span><a href="#collection">컬렉션으로 ↑</a></footer>
+</div>
+<script>
+const picker = document.querySelector('#picker');
+const panels = Array.from(document.querySelectorAll('.detail-panel'));
+function show(id) {
+  for (const panel of panels) panel.hidden = panel.dataset.system !== id;
+  picker.value = id;
+}
+function fromHash() {
+  const id = location.hash.slice(1);
+  if (panels.some(panel => panel.dataset.system === id)) {
+    show(id);
+    document.querySelector('#detail').scrollIntoView();
+  }
+}
+picker.addEventListener('change', () => { location.hash = picker.value; });
+for (const link of document.querySelectorAll('.card')) {
+  link.addEventListener('click', () => {
+    show(link.hash.slice(1));
+    document.querySelector('#detail').scrollIntoView();
+  });
+}
+window.addEventListener('hashchange', fromHash);
+show(picker.value);
+fromHash();
+</script>
+</body></html>

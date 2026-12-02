@@ -1,0 +1,5 @@
+header { border: 0; padding: 1.5rem; border-radius: var(--radius); background: var(--surface); }
+.items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-unit); }
+.item { flex-direction: column-reverse; align-items: start; justify-content: space-between; min-height: 7.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--row-space); }
+.category { max-width: 100%; color: var(--accent); font-weight: 650; }
+.button { border-radius: 99rem; }
