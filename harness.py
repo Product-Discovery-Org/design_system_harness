@@ -84,7 +84,7 @@ def font_assets():
             for name in ("PretendardVariable.woff2", "OFL.txt")}
 
 
-def board(key, systems, project):
+def board(key, systems, brief):
     system = systems[key]
     tokens = system["tokens"]
     siblings = []
@@ -105,8 +105,11 @@ def board(key, systems, project):
         ("control-height", "입력 최소 높이", "height:var(--control-height);width:4rem")]:
         metrics.append(f'<div class="metric"><div class="metric-figure"><i style="{dimension}"></i></div>'
                        f'<b>{label}</b><small>{esc(tokens[role])} · {role}</small></div>')
+    items = brief["items"]
+    example = items[0] if items else {"title": "자료 제목", "category": "메모"}
     return render("board.html", NAME=esc(system["name"]), KIND=esc(system["kind"]), FIT=esc(system["fit"]),
-                  DESCRIPTION=esc(system["description"]), TRADEOFF=esc(system["tradeoff"]), PROJECT=esc(project),
+                  DESCRIPTION=esc(system["description"]), TRADEOFF=esc(system["tradeoff"]), PROJECT=esc(brief["project"]),
+                  TASK=esc(brief["task"]), TOTAL=str(len(items)), ITEM=esc(example["title"]), CATEGORY=esc(example["category"]),
                   SIBLINGS="".join(siblings), COLORS=colors, METRICS="".join(metrics))
 
 
@@ -148,7 +151,8 @@ def validate(system_id, files, tokens):
 
 def outputs(brief):
     systems = {key: read_json(SRC / "systems" / f"{key}.json") for key in directions(brief)}
-    research = read_json(SRC / "research.json")
+    research = [row for row in read_json(SRC / "research.json")
+                if "system" not in row or row["system"] in systems]
     result = {"index.html": gallery(systems, research, brief["project"]).encode(), "gallery.css": (SRC / "gallery.css").read_bytes()}
     result.update({name: (SRC / name).read_bytes() for name in ("board.css", "board.js")})
     result.update(font_assets())
@@ -165,7 +169,7 @@ def outputs(brief):
         validate(key, files, system["tokens"])
         for name, content in files.items():
             result[f"preview/{key}/{name}"] = content
-        result[f"preview/{key}/board.html"] = board(key, systems, brief["project"]).encode()
+        result[f"preview/{key}/board.html"] = board(key, systems, brief).encode()
     return result
 
 
@@ -193,6 +197,35 @@ def export(args, brief):
     print(args.out.resolve())
 
 
+def retired_boards(out, selected):
+    preview = out / "preview"
+    if preview.is_symlink():
+        return  # Do not remove files through a linked preview directory.
+    for board_file in sorted(preview.glob("*/board.html")):
+        directory = board_file.parent
+        if directory.name in selected or directory.is_symlink() or board_file.is_symlink() or not board_file.is_file():
+            continue
+        markup = board_file.read_bytes()
+        # Existing boards shipped before the generator marker have this masthead.
+        legacy = (b'<div class="board-shell">' in markup
+                  and 'class="home" href="../../index.html">← Formroom</a>'.encode() in markup)
+        if b'<meta name="generator" content="Formroom">' in markup or legacy:
+            yield board_file
+
+
+def remove_retired_board(board_file, generated_names):
+    directory = board_file.parent
+    for name in generated_names:
+        target = directory / name
+        if target != board_file and not target.parent.is_symlink() and (target.is_file() or target.is_symlink()):
+            target.unlink()
+    # Remove the ownership marker last so an interrupted cleanup can be retried.
+    board_file.unlink()
+    for folder in (directory / "assets", directory):
+        if not folder.is_symlink() and folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -210,7 +243,11 @@ def main():
     if args.command == "export":
         export(args, brief)
         return
-    for name, content in outputs(brief).items():
+    rendered = outputs(brief)
+    retired = list(retired_boards(args.out, brief["systems"]))
+    if args.command == "check" and retired:
+        raise ValueError("제외한 시안이 남아 있습니다: " + ", ".join(path.parent.name for path in retired))
+    for name, content in rendered.items():
         path = args.out / name
         if args.command == "check":
             if not path.is_file() or path.read_bytes() != content:
@@ -218,6 +255,12 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
+    if retired:
+        # Each system has the same generated file layout. Keep other user files.
+        prefix = f"preview/{brief['systems'][0]}/"
+        generated_names = [name[len(prefix):] for name in rendered if name.startswith(prefix)]
+        for board_file in retired:
+            remove_retired_board(board_file, generated_names)
     print(f"{args.command} OK · {len(directions(brief))} systems")
 
 
