@@ -1,0 +1,59 @@
+.board-shell { width: min(76rem,92%); margin: auto; }
+.board a { color: inherit; text-underline-offset: .25em; }
+.skip { position: absolute; left: -200vw; }
+.skip:focus { left: .5rem; top: .5rem; z-index: 4; background: var(--surface); padding: .7rem; }
+.bar,.bar nav,.section-nav,.board footer { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.bar,.board footer { justify-content: space-between; padding: 1rem 0; }
+.bar { border-bottom: 1px solid var(--line); }
+.home { font-size: 1.15rem; font-weight: 750; }
+.bar a { text-decoration: none; }
+.bar nav a { padding: .22rem .6rem; color: var(--muted); border-radius: var(--field-radius); }
+.bar nav a[aria-current] { background: var(--tint); color: var(--tint-ink); font-weight: 700; }
+.cover { display: grid; grid-template-columns: 3fr 2fr; align-items: center; gap: 1rem; padding: clamp(1.5rem,4vw,3.5rem) 0; }
+.cover-copy h1 { font: 780 clamp(3.6rem,8vw,7rem)/1 var(--type-heading); letter-spacing: -.07em; color: var(--ink); margin: .25rem 0 1rem; }
+.cover-copy p:first-child { color: var(--tint-ink); font-weight: 700; }
+.cover-copy p:last-child { max-width: 36rem; color: var(--muted); }
+.cover-art { height: clamp(10rem,17vw,13rem); position: relative; border-radius: var(--radius); background: var(--tint); }
+.cover-art .illustration { width: 36%; max-width: 9rem; right: auto; left: 32%; }
+.section-nav { border-block: 1px solid var(--line); gap: .2rem 1.25rem; padding: .65rem 0; }
+.section-nav a { font-size: .9rem; font-weight: 650; text-decoration: none; padding: .3rem 0; }
+.section-nav a:hover,.bar a:hover { text-decoration: underline; }
+.board-section { padding-top: clamp(2rem,5vw,4rem); scroll-margin-top: 1rem; }
+.board-section > h2 { font-size: clamp(1.5rem,3vw,2.125rem); margin-bottom: 1.1rem; }
+.board-section h3 { font-size: 1rem; margin: 0 0 .35rem; }
+.board-section > h2 small { font-weight: 500; font-size: .875rem; color: var(--muted); letter-spacing: normal; }
+.screen-layout { display: grid; grid-template-columns: minmax(12rem,1fr) minmax(0,3fr); gap: clamp(1rem,3vw,2.5rem); }
+aside p { color: var(--muted); margin-bottom: 1rem; }
+aside label,.parts label { display: block; margin: .85rem 0 .25rem; font-weight: 650; }
+aside a { display: inline-block; margin: 1rem 0; }
+.stage { min-width: 0; background: var(--tint); border-radius: var(--radius); padding: clamp(.45rem,1.5vw,1rem); }
+.stage iframe { display: block; width: 100%; margin-inline: auto; height: 42rem; border: 1px solid var(--line); border-radius: var(--field-radius); background: var(--canvas); }
+.stage iframe.mobile { max-width: 390px; }
+.palette,.metric-grid,.parts { display: grid; gap: .75rem; }
+.palette { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+.swatch,.spec-surface,.metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.swatch i { display: block; height: 3.25rem; margin-bottom: .55rem; border-radius: var(--field-radius); border: 1px solid var(--line); }
+.swatch small,.metric small,.type-row small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.type-row,.state-line { display: grid; grid-template-columns: minmax(7rem,1fr) minmax(0,2fr); align-items: center; gap: 1rem; padding: .85rem 0; }
+.type-row + .type-row,.state-line + .state-line { border-top: 1px solid var(--line); }
+.type-row .stat { margin: 0; }
+.metric-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.metric-figure { display: flex; align-items: center; height: 3.8rem; }
+.metric-figure i { background: var(--tint); border: 1px solid var(--control-line); display: block; }
+.parts { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.state-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem; }
+.state-line > span:first-child { color: var(--muted); font-size: .875rem; }
+.example { display: inline-grid; place-items: center; cursor: default; }
+.parts .error { font-size: .875rem; }
+.board footer { border-top: 1px solid var(--line); margin: 3rem 0 1rem; }
+@media(max-width: 46rem) {
+  .cover { grid-template-columns: 2fr 1fr; }
+  .cover-art { height: 8rem; }
+  .cover-art .illustration { width: 55%; left: 22%; }
+  .screen-layout { grid-template-columns: 1fr; }
+}
+@media(max-width: 32rem) {
+  .type-row { grid-template-columns: 1fr; gap: .3rem; }
+  .cover { gap: .6rem; }
+  .cover-copy h1 { font-size: 3.25rem; }
+}

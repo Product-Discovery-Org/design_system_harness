@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@@NAME@@ · 디자인 보드 | Formroom</title>
+  <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="../../board.css">
+  <script src="../../board.js" defer></script>
+</head>
+<body class="board">
+<a class="skip" href="#screens">화면 시안으로 이동</a>
+<div class="board-shell">
+  <div class="bar"><a class="home" href="../../index.html">← Formroom</a><nav aria-label="시안 전환">@@SIBLINGS@@</nav></div>
+  <div class="cover">
+    <div class="cover-copy"><p>@@KIND@@</p><h1>@@NAME@@</h1><p>@@DESCRIPTION@@</p></div>
+    <div class="cover-art" aria-hidden="true"><div class="illustration"><i></i><i></i><i></i></div></div>
+  </div>
+  <nav class="section-nav" aria-label="보드 목차"><a href="#screens">화면 시안</a><a href="#palette">색상</a><a href="#type">타이포그래피</a><a href="#geometry">간격과 형태</a><a href="#states">컴포넌트 상태</a></nav>
+  <div class="board-section" id="screens">
+    <h2>화면 시안</h2>
+    <div class="screen-layout">
+      <aside><h3>어울리는 제품</h3><p>@@FIT@@</p><h3>레이아웃 특성</h3><p>@@TRADEOFF@@</p>
+      <label for="scene">확인할 화면</label>
+      <select id="scene" class="field"><option value="default">기본 목록</option><option value="empty">검색 결과 없음</option><option value="create">자료 등록</option><option value="error">입력 오류</option></select>
+      <label for="size">미리보기 너비</label>
+      <select id="size" class="field"><option value="wide">가용 너비</option><option value="mobile">모바일 · 최대 390px</option></select>
+      <a id="full" href="index.html">독립 화면 열기 ↗</a></aside>
+      <div class="stage"><iframe id="live" src="index.html" title="@@NAME@@ · @@PROJECT@@ 시안"></iframe></div>
+    </div>
+  </div>
+  <div class="board-section" id="palette"><h2>색상과 쓰임</h2><div class="palette">@@COLORS@@</div></div>
+  <div class="board-section" id="type"><h2>타이포그래피 <small>Pretendard Variable</small></h2>
+  <div class="spec-surface">
+    <div class="type-row"><div><b>화면 제목</b><small></small></div><div class="type-sample heading-sample">@@PROJECT@@</div></div>
+    <div class="type-row"><div><b>수량 요약</b><small></small></div><div class="stat type-sample"><span>저장한 자료</span><strong>3</strong><span>개</span></div></div>
+    <div class="type-row"><div><b>섹션 제목</b><small></small></div><h2 class="type-sample">자료 목록</h2></div>
+    <div class="type-row"><div><b>항목 제목</b><small></small></div><span class="item-type type-sample">첫 인터뷰에서 남긴 질문들</span></div>
+    <div class="type-row"><div><b>본문</b><small></small></div><p class="type-sample">다음 실험에 참고할 기록을 모았습니다.</p></div>
+  </div></div>
+  <div class="board-section" id="geometry"><h2>간격과 형태</h2><div class="metric-grid">@@METRICS@@</div></div>
+  <div class="board-section" id="states"><h2>컴포넌트 상태</h2>
+    <div class="parts">
+      <div class="spec-surface"><h3>주 동작 버튼</h3><div class="state-line"><span>기본</span><span class="button example">자료 추가</span></div><div class="state-line"><span>호버</span><span class="button example hovered">자료 추가</span></div><div class="state-line"><span>키보드 초점</span><span class="button example focused">자료 추가</span></div></div>
+      <div class="spec-surface"><h3>분류 필터</h3><div class="state-line"><span>기본</span><span class="filter example">인터뷰</span></div><div class="state-line"><span>선택됨</span><span class="filter example selected">인터뷰</span></div></div>
+      <div class="spec-surface"><h3>텍스트 입력</h3><label for="sample-field">자료 제목</label><input class="field" id="sample-field" placeholder="자료 제목 입력">
+      <label for="sample-error">제출 오류 예시</label><input class="field" id="sample-error" aria-invalid="true" aria-describedby="sample-message" readonly><p class="error" id="sample-message">자료 제목을 입력해 주세요.</p></div>
+    </div>
+  </div>
+  <footer><a href="../../index.html">← 전체 컬렉션</a><a href="#screens">화면 시안으로 ↑</a></footer>
+</div></body></html>

@@ -2,11 +2,9 @@
 """Build, verify and hand off the HTML design system collection."""
 import argparse
 import html
-import io
 import json
 import re
 import sys
-import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -86,37 +84,44 @@ def font_assets():
             for name in ("PretendardVariable.woff2", "OFL.txt")}
 
 
-def zip_bundle(files):
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        for name, content in files.items():
-            archive.writestr(zipfile.ZipInfo(name), content, compress_type=zipfile.ZIP_DEFLATED)
-    return buffer.getvalue()
+def board(key, systems, project):
+    system = systems[key]
+    tokens = system["tokens"]
+    siblings = []
+    for target, other in systems.items():
+        current = ' aria-current="page"' if target == key else ""
+        siblings.append(f'<a href="../{target}/board.html"{current}>{esc(other["name"])}</a>')
+    roles = {"canvas": "화면 배경", "surface": "콘텐츠 표면", "ink": "본문", "muted": "보조 텍스트",
+             "accent": "주 동작", "on-accent": "주 동작 위 텍스트", "hover": "버튼 호버", "focus": "키보드 초점",
+             "tint": "선택 배경", "tint-ink": "선택 텍스트", "control-line": "입력 테두리", "line": "구분선", "error": "입력 오류"}
+    colors = "".join(f'<div class="swatch"><i style="background:var(--{role})"></i><b>{label}</b>'
+                     f'<small>{esc(tokens[role].upper())} · {role}</small></div>' for role, label in roles.items())
+    metrics = []
+    for role, label, dimension in [
+        ("space-unit", "기본 간격", "width:var(--space-unit);height:2rem"),
+        ("row-space", "항목 세로 여백", "height:var(--row-space);width:3rem"),
+        ("radius", "패널 모서리", "border-radius:var(--radius);width:4rem;height:2.9rem"),
+        ("field-radius", "입력 모서리", "border-radius:var(--field-radius);width:4rem;height:2.9rem"),
+        ("control-height", "입력 최소 높이", "height:var(--control-height);width:4rem")]:
+        metrics.append(f'<div class="metric"><div class="metric-figure"><i style="{dimension}"></i></div>'
+                       f'<b>{label}</b><small>{esc(tokens[role])} · {role}</small></div>')
+    return render("board.html", NAME=esc(system["name"]), KIND=esc(system["kind"]), FIT=esc(system["fit"]),
+                  DESCRIPTION=esc(system["description"]), TRADEOFF=esc(system["tradeoff"]), PROJECT=esc(project),
+                  SIBLINGS="".join(siblings), COLORS=colors, METRICS="".join(metrics))
 
 
 def gallery(systems, research, project):
-    cards, details, options = [], [], []
+    cards = []
     for key, system in systems.items():
-        name, kind, fit, description, tradeoff = (esc(system[field]) for field in
-                                                  ("name", "kind", "fit", "description", "tradeoff"))
+        name, kind, fit = (esc(system[field]) for field in ("name", "kind", "fit"))
         cards.append(f"""<div class="card-shell"><div class="art {key}" inert aria-hidden="true">
 <iframe tabindex="-1" title="{name} 축소 화면" src="preview/{key}/index.html"></iframe></div>
-<a class="card" href="#{key}"><div class="card-head"><h3>{name}</h3><b aria-hidden="true">↗</b></div>
+<a class="card" data-system="{key}" href="preview/{key}/board.html"><div class="card-head"><h3>{name}</h3><b aria-hidden="true">↗</b></div>
 <p>{kind} · {fit}</p></a></div>""")
-        options.append(f'<option value="{key}">{name}</option>')
-        colors = "".join(f'<span style="--swatch:{system["tokens"][role]}" title="{role}: {system["tokens"][role]}"></span>'
-                         for role in ("canvas", "surface", "ink", "accent", "focus"))
-        details.append(f"""<article class="detail-panel" data-system="{key}" hidden>
-<div class="notes"><h3>{name}</h3><p>{description}</p>
-<dl><dt>어울리는 제품</dt><dd>{fit}</dd><dt>고려할 점</dt><dd>{tradeoff}</dd></dl>
-<div class="swatches" aria-hidden="true">{colors}</div>
-<div class="actions"><a class="download" download href="downloads/{key}.zip">이 시안의 개발 ZIP 받기 ↓</a>
-<a href="preview/{key}/index.html">전체 화면 ↗</a></div></div>
-<iframe loading="lazy" title="{name} 자료함 예시" src="preview/{key}/index.html"></iframe></article>""")
     references = "".join(f'<div class="research-row"><a href="{esc(row["url"])}">{esc(row["name"])} ↗</a>'
                          f'<p>{esc(row["finding"])} {esc(row["use"])}</p></div>' for row in research)
-    return render("gallery.html", PROJECT=esc(project), CARDS="\n".join(cards), PICKER="".join(options),
-                  DETAILS="\n".join(details), RESEARCH=references, COUNT={2: "두 가지", 3: "세 가지"}[len(systems)])
+    return render("gallery.html", PROJECT=esc(project), CARDS="\n".join(cards),
+                  RESEARCH=references, COUNT={2: "두 가지", 3: "세 가지"}[len(systems)])
 
 
 def luminance(color):
@@ -145,6 +150,7 @@ def outputs(brief):
     systems = {key: read_json(SRC / "systems" / f"{key}.json") for key in directions(brief)}
     research = read_json(SRC / "research.json")
     result = {"index.html": gallery(systems, research, brief["project"]).encode(), "gallery.css": (SRC / "gallery.css").read_bytes()}
+    result.update({name: (SRC / name).read_bytes() for name in ("board.css", "board.js")})
     result.update(font_assets())
     notes = ["# 외부 디자인 시스템 조사", "", f"비교 과업 · {brief['task']}", ""]
     for row in research:
@@ -159,7 +165,7 @@ def outputs(brief):
         validate(key, files, system["tokens"])
         for name, content in files.items():
             result[f"preview/{key}/{name}"] = content
-        result[f"downloads/{key}.zip"] = zip_bundle(files)
+        result[f"preview/{key}/board.html"] = board(key, systems, brief["project"]).encode()
     return result
 
 

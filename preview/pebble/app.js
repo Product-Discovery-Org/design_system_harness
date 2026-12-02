@@ -71,3 +71,13 @@ byId("add").addEventListener("submit", (event) => {
   byId("status").textContent = "‘" + name + "’ 자료를 추가했습니다.";
 });
 filterItems();
+
+const scene = new URLSearchParams(location.search).get("scene");
+if (scene === "empty") {
+  search.value = "검색 예시";
+  while (items.textContent.includes(search.value)) search.value += "·";
+  filterItems();
+} else if (scene === "create" || scene === "error") {
+  byId("open-form").click();
+  if (scene === "error") byId("add").requestSubmit();
+}

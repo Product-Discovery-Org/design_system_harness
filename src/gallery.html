@@ -9,12 +9,8 @@
 <header class="mast"><a class="brand" href="#collection"><i class="brandmark" aria-hidden="true"></i>Formroom</a><nav aria-label="페이지"><a href="#collection">시안 컬렉션</a><a href="#research">리서치</a></nav></header>
 <main>
 <section id="collection">
-<div class="intro"><h1>디자인 시스템 컬렉션</h1><p>@@PROJECT@@ 화면을 @@COUNT@@ 방식으로 살펴보고, 선택한 시안의 코드를 가져가세요.</p></div>
+<div class="intro"><h1>디자인 시스템 컬렉션</h1><p>@@PROJECT@@을 위한 @@COUNT@@ 디자인 보드입니다. 시안을 열어 화면 흐름과 컴포넌트 규격을 살펴보세요.</p></div>
 <div class="cards">@@CARDS@@</div>
-</section>
-<section id="detail" aria-labelledby="detail-title">
-<div class="section-title"><h2 id="detail-title">시안 살펴보기</h2><select id="picker" aria-label="살펴볼 시안">@@PICKER@@</select></div>
-@@DETAILS@@
 </section>
 <section id="research" aria-labelledby="research-title">
 <div class="section-title"><h2 id="research-title">설계에 반영한 리서치</h2></div>
@@ -24,28 +20,8 @@
 <footer><span>Formroom</span><a href="#collection">컬렉션으로 ↑</a></footer>
 </div>
 <script>
-const picker = document.querySelector('#picker');
-const panels = Array.from(document.querySelectorAll('.detail-panel'));
-function show(id) {
-  for (const panel of panels) panel.hidden = panel.dataset.system !== id;
-  picker.value = id;
-}
-function fromHash() {
-  const id = location.hash.slice(1);
-  if (panels.some(panel => panel.dataset.system === id)) {
-    show(id);
-    document.querySelector('#detail').scrollIntoView();
-  }
-}
-picker.addEventListener('change', () => { location.hash = picker.value; });
-for (const link of document.querySelectorAll('.card')) {
-  link.addEventListener('click', () => {
-    show(link.hash.slice(1));
-    document.querySelector('#detail').scrollIntoView();
-  });
-}
-window.addEventListener('hashchange', fromHash);
-show(picker.value);
-fromHash();
+// Keep shared collection links from the first edition usable.
+const previous = Array.from(document.querySelectorAll(".card")).find(card => card.dataset.system === location.hash.slice(1));
+if (previous) location.replace(previous.href);
 </script>
 </body></html>

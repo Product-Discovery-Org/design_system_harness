@@ -30,29 +30,15 @@ h1 { font: 760 clamp(2rem,5vw,4rem)/1.1 var(--sans); letter-spacing: -.06em; }
 .card-head b { font-size: 1.25rem; font-weight: 400; }
 .card:hover .card-head b { transform: translate(.15rem,-.15rem); }
 .card p { margin-top: .3rem; color: var(--quiet); font-size: .95rem; }
-#detail, #research { margin-top: clamp(2.5rem,6vw,5rem); scroll-margin-top: 1rem; }
+#research { margin-top: clamp(2.5rem,6vw,5rem); scroll-margin-top: 1rem; }
 .section-title { border-bottom: 1px solid var(--ink); padding: 0 0 .8rem; gap: 1rem; }
 h2 { font-size: clamp(1.35rem,2.2vw,1.85rem); letter-spacing: -.05em; }
-select { border: 1px solid #8c9286; padding: .45rem .8rem; color: inherit; background: transparent; font: inherit; border-radius: .3rem; }
-.detail-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0,2.2fr); gap: 2rem; padding-top: 1.4rem; }
-.notes h3 { font: 730 2rem var(--sans); margin-bottom: .4rem; }
-dl { margin-top: 1.2rem; }
-dt { font-size: .85rem; font-weight: 700; margin-top: .8rem; }
-dd, .notes p { color: var(--quiet); font-size: .95rem; }
-.swatches { display: flex; gap: .3rem; flex-wrap: wrap; margin-top: 1rem; }
-.swatches span { width: 1.45rem; height: 1.45rem; background: var(--swatch); border: 1px solid #62685b; border-radius: 50%; }
-.actions { margin: 1.4rem 0 .4rem; gap: 1rem; }
-.actions a { font-size: .9rem; text-underline-offset: .2em; }
-.actions .download { padding: .65rem 1rem; background: var(--ink); color: white; border-radius: .35rem; text-decoration: none; }
-iframe { width: 100%; height: 33rem; border: 1px solid var(--line); background: white; }
 .research-row { padding: 1rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(9rem,1fr) 3fr; gap: 1rem; }
 .research-row a { font-weight: 650; text-underline-offset: .2em; }
 footer { margin: 4rem 0 1.5rem; color: var(--quiet); }
-@media(max-width: 52rem) { .detail-panel { grid-template-columns: 1fr; } }
 @media(max-width: 38rem) {
   .cards { grid-template-columns: 1fr; }
   .art { aspect-ratio: 1.35; }
   .research-row { grid-template-columns: 1fr; gap: .35rem; }
   .intro p br { display: none; }
-  iframe { height: 40rem; }
 }

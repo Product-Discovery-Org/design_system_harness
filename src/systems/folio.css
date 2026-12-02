@@ -1,5 +1,5 @@
 .overview,.library { box-shadow: 0 2px 10px rgb(37 58 86 / .045); }
-h1 { font-size: 1.125rem; color: var(--muted); font-weight: 650; }
+h1, .heading-sample { font-size: 1.125rem; color: var(--muted); font-weight: 650; }
 .stat { color: var(--ink); font-size: clamp(1.4rem, 5vw, 2.125rem); font-weight: 750; gap: 0; letter-spacing: -.055em; margin: .2rem 0 1rem; }
 .stat strong { margin-left: .25em; }
 .illustration { transform: translateY(-48%) rotate(-10deg); }
